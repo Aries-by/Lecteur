@@ -25,7 +25,7 @@
 
 ## 版本
 
-当前版本：**4.3.0**（versionCode 8）
+当前版本：**4.3.1**（versionCode 9）
 
 完整变更见 [CHANGELOG.md](CHANGELOG.md)。
 
@@ -34,6 +34,10 @@
 界面参考 [feice11/mochi-compose](https://github.com/feice11/mochi-compose) 的 iOS 主题规范，使用纯 Android View + Canvas 自绘实现，不引入 Compose 运行时，以保持安装包轻量。
 
 核心模块目录：`app/src/main/java/com/uc/office/reader/`，包含首页、最近打开记录（存储 / 分页 / 列表视图）、阅读进度、主题偏好存储、iOS 浅色深色主题、Canvas 图标、iOS 风格弹窗、设置页与 GitHub 更新检查模块。
+
+## 发布
+
+每个版本的更新说明位于 `releases/`，APK 通过 GitHub Releases 附件发布，设置页的「检查更新」会读取最新 Release 的 APK 资源。
 
 ## 构建说明（重要）
 
