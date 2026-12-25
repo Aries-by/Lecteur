@@ -1,8 +1,6 @@
 package com.uc.office.reader;
 
 import android.app.Activity;
-import android.app.AlertDialog;
-import android.content.DialogInterface;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.Gravity;
@@ -41,14 +39,7 @@ public class SettingsActivity extends Activity {
             }
         } catch (Throwable ignored) {
         }
-        return "4.2.0";
-    }
-
-    private AlertDialog.Builder dialog() {
-        int theme = IosUi.isDark()
-                ? android.R.style.Theme_Material_Dialog_Alert
-                : android.R.style.Theme_Material_Light_Dialog_Alert;
-        return new AlertDialog.Builder(this, theme);
+        return "4.3.0";
     }
 
     private View buildUi() {
@@ -88,9 +79,15 @@ public class SettingsActivity extends Activity {
         tlp.leftMargin = dp(12);
         header.addView(title, tlp);
 
+        // General
         content.addView(sectionHeader("通用"));
         LinearLayout generalCard = RecentViews.groupCard(this);
-        generalCard.addView(settingsRow("外观", "跟随系统（浅色 / 深色）", IosUi.LABEL2, false, null));
+        generalCard.addView(settingsRow("外观", ThemeStore.label(ThemeStore.getMode(this)), IosUi.LABEL2, true, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showThemePicker();
+            }
+        }));
         generalCard.addView(RecentViews.divider(this));
         generalCard.addView(settingsRow("清空最近打开记录", null, IosUi.RED, true, new View.OnClickListener() {
             @Override
@@ -100,11 +97,13 @@ public class SettingsActivity extends Activity {
         }));
         content.addView(generalCard);
 
+        // Update
         content.addView(sectionHeader("软件更新"));
         LinearLayout updateCard = RecentViews.groupCard(this);
         updateCard.addView(updateRow());
         content.addView(updateCard);
 
+        // About (bottom of settings)
         content.addView(sectionHeader("关于"));
         LinearLayout aboutCard = RecentViews.groupCard(this);
         aboutCard.addView(aboutRepoRow());
@@ -231,19 +230,38 @@ public class SettingsActivity extends Activity {
         return row;
     }
 
+    private void showThemePicker() {
+        final String[] options = {"跟随系统", "浅色", "深色"};
+        int mode = ThemeStore.getMode(this);
+        int selected = mode == ThemeStore.MODE_LIGHT ? 1 : (mode == ThemeStore.MODE_DARK ? 2 : 0);
+        IosDialog.choose(this, "外观主题", options, selected, new IosDialog.ChoiceAction() {
+            @Override
+            public void onChoice(int index) {
+                int newMode = index == 1 ? ThemeStore.MODE_LIGHT : (index == 2 ? ThemeStore.MODE_DARK : ThemeStore.MODE_SYSTEM);
+                if (newMode == ThemeStore.getMode(SettingsActivity.this)) {
+                    return;
+                }
+                ThemeStore.setMode(SettingsActivity.this, newMode);
+                applyTheme();
+            }
+        });
+    }
+
+    private void applyTheme() {
+        IosUi.configure(this);
+        IosUi.styleBars(this, IosUi.GROUPED_BG);
+        setContentView(buildUi());
+    }
+
     private void confirmClearRecent() {
-        dialog()
-                .setTitle("清空最近打开记录？")
-                .setMessage("将移除全部最近打开记录，不会删除本机文件。")
-                .setPositiveButton("清空", new DialogInterface.OnClickListener() {
+        IosDialog.confirm(this, "清空最近打开记录？", "将移除全部最近打开记录，不会删除本机文件。",
+                "清空", true, new IosDialog.Action() {
                     @Override
-                    public void onClick(DialogInterface dialog, int which) {
+                    public void run() {
                         RecentStore.clear(SettingsActivity.this);
                         Toast.makeText(SettingsActivity.this, "最近打开记录已清空", Toast.LENGTH_SHORT).show();
                     }
-                })
-                .setNegativeButton("取消", null)
-                .show();
+                }, "取消");
     }
 
     private void startUpdateCheck() {
@@ -264,11 +282,7 @@ public class SettingsActivity extends Activity {
                 final String current = versionName();
                 String remote = UpdateChecker.cleanVersion(release.tag);
                 if (TextUtils.isEmpty(remote) || !UpdateChecker.isNewer(remote, current)) {
-                    dialog()
-                            .setTitle("已是最新版本")
-                            .setMessage("当前版本：" + current)
-                            .setPositiveButton("好", null)
-                            .show();
+                    IosDialog.alert(SettingsActivity.this, "已是最新版本", "当前版本：" + current, "好", null);
                     return;
                 }
                 StringBuilder msg = new StringBuilder();
@@ -282,12 +296,10 @@ public class SettingsActivity extends Activity {
                     msg.append("\n\n").append(notes);
                 }
                 final boolean hasApk = !TextUtils.isEmpty(release.apkUrl);
-                dialog()
-                        .setTitle("发现新版本 " + remote)
-                        .setMessage(msg.toString())
-                        .setPositiveButton(hasApk ? "下载更新" : "打开 GitHub", new DialogInterface.OnClickListener() {
+                IosDialog.confirm(SettingsActivity.this, "发现新版本 " + remote, msg.toString(),
+                        hasApk ? "下载更新" : "打开 GitHub", false, new IosDialog.Action() {
                             @Override
-                            public void onClick(DialogInterface dialog, int which) {
+                            public void run() {
                                 if (hasApk) {
                                     if (!UpdateChecker.downloadApk(SettingsActivity.this, release)) {
                                         UpdateChecker.openUrl(SettingsActivity.this, release.htmlUrl);
@@ -296,9 +308,7 @@ public class SettingsActivity extends Activity {
                                     UpdateChecker.openUrl(SettingsActivity.this, release.htmlUrl);
                                 }
                             }
-                        })
-                        .setNegativeButton("稍后再说", null)
-                        .show();
+                        }, "稍后再说");
             }
 
             @Override
@@ -307,17 +317,14 @@ public class SettingsActivity extends Activity {
                 if (updateSubtitle != null) {
                     updateSubtitle.setText("从 GitHub 获取最新版本");
                 }
-                dialog()
-                        .setTitle("暂无可用更新")
-                        .setMessage("GitHub 上暂未发布 Release 版本。\n当前版本：" + versionName())
-                        .setPositiveButton("打开 GitHub", new DialogInterface.OnClickListener() {
+                IosDialog.confirm(SettingsActivity.this, "暂无可用更新",
+                        "GitHub 上暂未发布 Release 版本。\n当前版本：" + versionName(),
+                        "打开 GitHub", false, new IosDialog.Action() {
                             @Override
-                            public void onClick(DialogInterface dialog, int which) {
+                            public void run() {
                                 UpdateChecker.openUrl(SettingsActivity.this, UpdateChecker.REPO_URL + "/releases");
                             }
-                        })
-                        .setNegativeButton("关闭", null)
-                        .show();
+                        }, "关闭");
             }
 
             @Override
@@ -326,17 +333,14 @@ public class SettingsActivity extends Activity {
                 if (updateSubtitle != null) {
                     updateSubtitle.setText("从 GitHub 获取最新版本");
                 }
-                dialog()
-                        .setTitle("检查更新失败")
-                        .setMessage(message + "\n当前版本：" + versionName())
-                        .setPositiveButton("打开 GitHub", new DialogInterface.OnClickListener() {
+                IosDialog.confirm(SettingsActivity.this, "检查更新失败",
+                        message + "\n当前版本：" + versionName(),
+                        "打开 GitHub", false, new IosDialog.Action() {
                             @Override
-                            public void onClick(DialogInterface dialog, int which) {
+                            public void run() {
                                 UpdateChecker.openUrl(SettingsActivity.this, UpdateChecker.REPO_URL + "/releases");
                             }
-                        })
-                        .setNegativeButton("关闭", null)
-                        .show();
+                        }, "关闭");
             }
         });
     }
