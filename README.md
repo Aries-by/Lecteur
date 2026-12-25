@@ -7,8 +7,8 @@
 ## 功能
 
 - **Word / Excel / PPT**：本地 Office 引擎，保留「适应手机 / 全屏 / 编辑 / 分享 / 打印」，移除全部夸克账号与云端入口。
-- **PDF**：系统 `PdfRenderer` 渲染，支持 100% / 150% / 200% 缩放、翻页、系统分享，并记住上次阅读页码。
-- **TXT**：自动识别 UTF-8 / UTF-16LE / UTF-16BE / GB18030，6 档字号调节，记住字号与滚动位置，支持系统分享。
+- **PDF**：系统 `PdfRenderer` 渲染，支持双指捏合与底部按钮 100%–300% 缩放（按钮步进 25%，点按百分比回到 100%），放大后单指拖动平移，支持翻页、系统分享，并记住上次阅读页码。
+- **TXT**：自动识别 UTF-8 / UTF-16LE / UTF-16BE / GB18030，支持双指捏合与 A− / A+ 调节 8 档字号（88%–200%），记住字号与滚动位置，文本可选，支持系统分享。
 - **最近打开**：
   - 从文件管理器、聊天软件或应用内选择器打开文档都会记录；
   - 首页展示最近 5 条，记录超过 5 条时出现「查看全部」；
@@ -25,7 +25,7 @@
 
 ## 版本
 
-当前版本：**4.3.1**（versionCode 9）
+当前版本：**4.3.3**（versionCode 11）
 
 完整变更见 [CHANGELOG.md](CHANGELOG.md)。
 
@@ -33,7 +33,7 @@
 
 界面参考 [feice11/mochi-compose](https://github.com/feice11/mochi-compose) 的 iOS 主题规范，使用纯 Android View + Canvas 自绘实现，不引入 Compose 运行时，以保持安装包轻量。
 
-核心模块目录：`app/src/main/java/com/uc/office/reader/`，包含首页、最近打开记录（存储 / 分页 / 列表视图）、阅读进度、主题偏好存储、iOS 浅色深色主题、Canvas 图标、iOS 风格弹窗、设置页与 GitHub 更新检查模块。
+核心模块目录：`app/src/main/java/com/uc/office/reader/`，包含首页、最近打开记录（存储 / 分页 / 列表视图）、阅读进度、主题偏好存储、iOS 浅色深色主题、Canvas 图标、iOS 风格弹窗、设置页、PDF / TXT 阅读器与 GitHub 更新检查模块。
 
 ## 发布
 
